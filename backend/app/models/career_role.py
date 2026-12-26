@@ -21,6 +21,7 @@ from ..database.base import Base, utc_now
 from .user_profile import JobMarket
 
 if TYPE_CHECKING:
+    from .career_recommendation import CareerRecommendation
     from .career_role_skill import CareerRoleSkill
 
 
@@ -92,6 +93,11 @@ class CareerRole(Base):
     )
 
     skill_links: Mapped[list[CareerRoleSkill]] = relationship(
+        back_populates="role",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
+    recommendations: Mapped[list[CareerRecommendation]] = relationship(
         back_populates="role",
         cascade="all, delete-orphan",
         passive_deletes=True,
