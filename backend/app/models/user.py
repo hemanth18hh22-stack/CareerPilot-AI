@@ -12,6 +12,7 @@ from ..database.base import Base
 
 if TYPE_CHECKING:
     from .user_profile import UserProfile
+    from .user_skill import UserSkill
 
 
 class AccountStatus(StrEnum):
@@ -82,6 +83,11 @@ class User(Base):
     profile: Mapped[UserProfile | None] = relationship(
         back_populates="user",
         uselist=False,
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
+    skills: Mapped[list[UserSkill]] = relationship(
+        back_populates="user",
         cascade="all, delete-orphan",
         passive_deletes=True,
     )

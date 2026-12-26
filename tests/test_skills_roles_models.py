@@ -52,7 +52,6 @@ def test_skills_and_roles_models_registered_and_scoped() -> None:
     """Verify Skill, CareerRole, and CareerRoleSkill are registered without future tables."""
     tables = set(Base.metadata.tables.keys())
     assert {"skills", "career_roles", "career_role_skills"}.issubset(tables)
-    assert "user_skills" not in tables
     assert "user_target_roles" not in tables
     assert not (set(Skill.__table__.columns.keys()) & {"embedding", "vector"})
 
