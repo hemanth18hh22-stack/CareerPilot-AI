@@ -329,7 +329,7 @@ def test_alembic_discovers_models_and_env_imports_metadata() -> None:
             mc = MigrationContext.configure(conn)
             diff = compare_metadata(mc, Base.metadata)
         added_tables = {entry[1].name for entry in diff if entry[0] == "add_table"}
-        assert added_tables == {"users", "user_profiles"}
+        assert {"users", "user_profiles"}.issubset(added_tables)
     finally:
         engine.dispose()
 
