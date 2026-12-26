@@ -27,6 +27,7 @@ from .user_profile import JobMarket
 
 if TYPE_CHECKING:
     from .career_role import CareerRole
+    from .skill_gap_analysis import SkillGapAnalysis
     from .user import User
 
 
@@ -165,3 +166,6 @@ class CareerRecommendation(Base):
 
     user: Mapped[User] = relationship(back_populates="recommendations")
     role: Mapped[CareerRole] = relationship(back_populates="recommendations")
+    skill_gap_analyses: Mapped[list[SkillGapAnalysis]] = relationship(
+        back_populates="recommendation"
+    )

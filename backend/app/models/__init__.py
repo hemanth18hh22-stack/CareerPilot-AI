@@ -4,19 +4,26 @@ from .career_recommendation import CareerRecommendation, RecommendationStatus
 from .career_role import CareerRole
 from .career_role_skill import CareerRoleSkill, RequirementLevel
 from .skill import Skill
+from .skill_gap_analysis import AnalysisStatus, SkillGapAnalysis
+from .skill_gap_item import GapSeverity, GapStatus, SkillGapItem
 from .user import AccountStatus, User
 from .user_profile import JobMarket, UserProfile
 from .user_skill import SkillSource, UserSkill
 
 __all__ = [
     "AccountStatus",
+    "AnalysisStatus",
     "CareerRecommendation",
     "CareerRole",
     "CareerRoleSkill",
+    "GapSeverity",
+    "GapStatus",
     "JobMarket",
     "RecommendationStatus",
     "RequirementLevel",
     "Skill",
+    "SkillGapAnalysis",
+    "SkillGapItem",
     "SkillSource",
     "User",
     "UserProfile",
