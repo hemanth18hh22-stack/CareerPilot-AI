@@ -10,9 +10,12 @@ if str(BACKEND_DIR) not in sys.path:
 
 @pytest.fixture(autouse=True)
 def clear_settings_cache():
-    """Ensure cached settings are reset before and after each test."""
+    """Ensure cached settings and DB engine are reset before and after each test."""
     from app.core.config import get_settings
+    from app.database.session import get_engine
 
+    get_engine.cache_clear()
     get_settings.cache_clear()
     yield
+    get_engine.cache_clear()
     get_settings.cache_clear()
