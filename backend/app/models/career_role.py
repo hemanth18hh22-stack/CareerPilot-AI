@@ -23,6 +23,7 @@ from .user_profile import JobMarket
 if TYPE_CHECKING:
     from .career_recommendation import CareerRecommendation
     from .career_role_skill import CareerRoleSkill
+    from .learning_path import LearningPath
     from .skill_gap_analysis import SkillGapAnalysis
 
 
@@ -104,6 +105,11 @@ class CareerRole(Base):
         passive_deletes=True,
     )
     skill_gap_analyses: Mapped[list[SkillGapAnalysis]] = relationship(
+        back_populates="role",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
+    learning_paths: Mapped[list[LearningPath]] = relationship(
         back_populates="role",
         cascade="all, delete-orphan",
         passive_deletes=True,

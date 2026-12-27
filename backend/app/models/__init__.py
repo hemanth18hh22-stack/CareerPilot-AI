@@ -3,6 +3,8 @@
 from .career_recommendation import CareerRecommendation, RecommendationStatus
 from .career_role import CareerRole
 from .career_role_skill import CareerRoleSkill, RequirementLevel
+from .learning_path import DifficultyLevel, LearningPath, LearningPathStatus
+from .learning_path_item import LearningItemStatus, LearningPathItem
 from .skill import Skill
 from .skill_gap_analysis import AnalysisStatus, SkillGapAnalysis
 from .skill_gap_item import GapSeverity, GapStatus, SkillGapItem
@@ -16,9 +18,14 @@ __all__ = [
     "CareerRecommendation",
     "CareerRole",
     "CareerRoleSkill",
+    "DifficultyLevel",
     "GapSeverity",
     "GapStatus",
     "JobMarket",
+    "LearningItemStatus",
+    "LearningPath",
+    "LearningPathItem",
+    "LearningPathStatus",
     "RecommendationStatus",
     "RequirementLevel",
     "Skill",

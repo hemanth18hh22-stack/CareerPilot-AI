@@ -22,6 +22,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from ..database.base import Base, utc_now
 
 if TYPE_CHECKING:
+    from .learning_path_item import LearningPathItem
     from .skill import Skill
     from .skill_gap_analysis import SkillGapAnalysis
 
@@ -179,3 +180,6 @@ class SkillGapItem(Base):
 
     analysis: Mapped[SkillGapAnalysis] = relationship(back_populates="items")
     skill: Mapped[Skill] = relationship(back_populates="gap_items")
+    learning_path_items: Mapped[list[LearningPathItem]] = relationship(
+        back_populates="skill_gap_item"
+    )

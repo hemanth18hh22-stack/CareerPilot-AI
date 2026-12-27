@@ -11,6 +11,7 @@ from ..database.base import Base, utc_now
 
 if TYPE_CHECKING:
     from .career_role_skill import CareerRoleSkill
+    from .learning_path_item import LearningPathItem
     from .skill_gap_item import SkillGapItem
     from .user_skill import UserSkill
 
@@ -77,6 +78,11 @@ class Skill(Base):
         passive_deletes=True,
     )
     gap_items: Mapped[list[SkillGapItem]] = relationship(
+        back_populates="skill",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
+    learning_path_items: Mapped[list[LearningPathItem]] = relationship(
         back_populates="skill",
         cascade="all, delete-orphan",
         passive_deletes=True,
