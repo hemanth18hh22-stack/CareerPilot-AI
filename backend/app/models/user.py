@@ -12,6 +12,7 @@ from ..database.base import Base
 
 if TYPE_CHECKING:
     from .career_recommendation import CareerRecommendation
+    from .chat_conversation import ChatConversation
     from .learning_path import LearningPath
     from .skill_gap_analysis import SkillGapAnalysis
     from .user_profile import UserProfile
@@ -105,6 +106,11 @@ class User(Base):
         passive_deletes=True,
     )
     learning_paths: Mapped[list[LearningPath]] = relationship(
+        back_populates="user",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
+    chat_conversations: Mapped[list[ChatConversation]] = relationship(
         back_populates="user",
         cascade="all, delete-orphan",
         passive_deletes=True,

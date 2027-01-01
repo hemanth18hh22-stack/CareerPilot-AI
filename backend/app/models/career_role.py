@@ -23,6 +23,7 @@ from .user_profile import JobMarket
 if TYPE_CHECKING:
     from .career_recommendation import CareerRecommendation
     from .career_role_skill import CareerRoleSkill
+    from .chat_conversation import ChatConversation
     from .learning_path import LearningPath
     from .skill_gap_analysis import SkillGapAnalysis
 
@@ -113,4 +114,7 @@ class CareerRole(Base):
         back_populates="role",
         cascade="all, delete-orphan",
         passive_deletes=True,
+    )
+    chat_conversations: Mapped[list[ChatConversation]] = relationship(
+        back_populates="role",
     )

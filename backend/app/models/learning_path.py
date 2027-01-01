@@ -30,6 +30,7 @@ from .user_profile import JobMarket
 if TYPE_CHECKING:
     from .career_recommendation import CareerRecommendation
     from .career_role import CareerRole
+    from .chat_conversation import ChatConversation
     from .learning_path_item import LearningPathItem
     from .skill_gap_analysis import SkillGapAnalysis
     from .skill_gap_item import SkillGapItem
@@ -213,6 +214,9 @@ class LearningPath(Base):
         cascade="all, delete-orphan",
         passive_deletes=True,
         order_by="LearningPathItem.sequence_order",
+    )
+    chat_conversations: Mapped[list[ChatConversation]] = relationship(
+        back_populates="learning_path",
     )
 
     def recalculate_progress(
