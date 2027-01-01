@@ -68,6 +68,14 @@ def test_auth_request_schemas_reject_invalid_inputs_and_extra_fields() -> None:
             password="ValidPassword123",
         )
 
+    for bad_name in ("Valid\x00User", "\x00"):
+        with pytest.raises(ValidationError):
+            AuthRegisterRequest(
+                email="u@example.com",
+                full_name=bad_name,
+                password="ValidPassword123",
+            )
+
     for bad_password in ("short", "        ", "valid\x00pass", "x" * 129, 12345678):
         with pytest.raises(ValidationError):
             AuthRegisterRequest(

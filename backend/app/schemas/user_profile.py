@@ -3,7 +3,7 @@ from __future__ import annotations
 import re
 import uuid
 from datetime import datetime
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
@@ -55,9 +55,11 @@ def _validate_and_normalize_email(value: object) -> str:
 
 
 def _validate_full_name(value: object) -> str:
-    """Trim full_name and enforce 1..150 character length."""
+    """Trim full_name and enforce 1..150 character length without null bytes."""
     if not isinstance(value, str):
         raise ValueError("Full name must be a string.")
+    if "\x00" in value:
+        raise ValueError("Full name must not contain null characters.")
     normalized = value.strip()
     if not normalized:
         raise ValueError("Full name must not be blank.")
@@ -67,11 +69,13 @@ def _validate_full_name(value: object) -> str:
 
 
 def _normalize_optional_text(value: object, *, max_length: int, field_name: str) -> str | None:
-    """Trim optional string fields, collapsing whitespace-only strings to None."""
+    """Trim optional string fields, rejecting null bytes and collapsing blanks to None."""
     if value is None:
         return None
     if not isinstance(value, str):
         raise ValueError(f"{field_name} must be a string.")
+    if "\x00" in value:
+        raise ValueError(f"{field_name} must not contain null characters.")
     normalized = value.strip()
     if not normalized:
         return None
@@ -87,15 +91,29 @@ def _normalize_job_market(value: object) -> object:
     return value
 
 
-def _validate_weekly_hours(value: object) -> Decimal | None:
-    """Validate optional weekly_hours within [0, 168] matching NUMERIC(4, 1)."""
+def _parse_decimal_input(value: object, *, field_name: str) -> Decimal | None:
+    """Parse numeric or numeric-string input into a finite Decimal."""
     if value is None:
         return None
-    if isinstance(value, bool):
-        raise ValueError("weekly_hours must be a numeric value.")
-    dec = Decimal(str(value)) if not isinstance(value, Decimal) else value
+    if isinstance(value, bool) or not isinstance(value, (int, float, str, Decimal)):
+        raise ValueError(f"{field_name} must be a numeric value.")
+    if isinstance(value, Decimal):
+        dec = value
+    else:
+        try:
+            dec = Decimal(str(value))
+        except InvalidOperation as exc:
+            raise ValueError(f"{field_name} must be a valid decimal number.") from exc
     if not dec.is_finite():
-        raise ValueError("weekly_hours must be finite.")
+        raise ValueError(f"{field_name} must be finite.")
+    return dec
+
+
+def _validate_weekly_hours(value: object) -> Decimal | None:
+    """Validate optional weekly_hours within [0, 168] matching NUMERIC(4, 1)."""
+    dec = _parse_decimal_input(value, field_name="weekly_hours")
+    if dec is None:
+        return None
     if dec < Decimal("0") or dec > _MAX_WEEKLY_HOURS:
         raise ValueError("weekly_hours must be between 0 and 168.")
     if int(dec.normalize().as_tuple().exponent) < -1:
@@ -105,13 +123,9 @@ def _validate_weekly_hours(value: object) -> Decimal | None:
 
 def _validate_learning_budget(value: object) -> Decimal | None:
     """Validate optional non-negative learning_budget matching NUMERIC(12, 2)."""
-    if value is None:
+    dec = _parse_decimal_input(value, field_name="learning_budget")
+    if dec is None:
         return None
-    if isinstance(value, bool):
-        raise ValueError("learning_budget must be a numeric value.")
-    dec = Decimal(str(value)) if not isinstance(value, Decimal) else value
-    if not dec.is_finite():
-        raise ValueError("learning_budget must be finite.")
     if dec < Decimal("0") or dec > _MAX_LEARNING_BUDGET:
         raise ValueError("learning_budget must be non-negative and fit NUMERIC(12,2).")
     if int(dec.normalize().as_tuple().exponent) < -2:

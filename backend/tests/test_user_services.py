@@ -8,6 +8,7 @@ if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
 import pytest
+from pydantic import ValidationError
 from sqlalchemy import create_engine, event, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, sessionmaker
@@ -154,7 +155,7 @@ def test_invalid_inputs_raise_invalid_input_error() -> None:
                         db, email=bad_email, full_name="Valid Name"
                     )
 
-            for bad_name in ("", "   ", "A" * 151):
+            for bad_name in ("", "   ", "A" * 151, "\x00", "Alice\x00Sharma"):
                 with pytest.raises(InvalidInputError):
                     create_user_with_profile(
                         db, email="valid@example.com", full_name=bad_name
@@ -164,20 +165,61 @@ def test_invalid_inputs_raise_invalid_input_error() -> None:
                 db, email="valid@example.com", full_name="Valid User", commit=True
             )
 
+            for bad_decimal in ("abc", "", "   ", {}, [], True, float("nan"), float("inf")):
+                with pytest.raises(ValidationError):
+                    UserProfileCreate(weekly_hours=bad_decimal)  # type: ignore[arg-type]
+                with pytest.raises(ValidationError):
+                    UserProfileCreate(learning_budget=bad_decimal)  # type: ignore[arg-type]
+
+            for text_field in (
+                "country",
+                "city",
+                "qualification",
+                "specialization",
+                "current_role",
+                "experience_type",
+                "learning_style",
+            ):
+                with pytest.raises(ValidationError):
+                    UserProfileCreate(**{text_field: "bad\x00value"})
+                with pytest.raises(InvalidInputError):
+                    update_user_profile(
+                        db, user_id=user.id, updates={text_field: "bad\x00value"}
+                    )
+
             for bad_updates in (
                 {"weekly_hours": Decimal("-0.5")},
                 {"weekly_hours": Decimal("168.5")},
                 {"weekly_hours": Decimal("10.25")},
+                {"weekly_hours": "abc"},
+                {"weekly_hours": {}},
                 {"learning_budget": Decimal("-1.00")},
+                {"learning_budget": "abc"},
+                {"learning_budget": {}},
                 {"budget_currency": "US"},
                 {"graduation_year": 1940},
                 {"graduation_year": True},
                 {"job_market": None},
                 {"full_name": None},
+                {"full_name": "Valid\x00Name"},
                 {"account_status": "suspended"},
             ):
                 with pytest.raises(InvalidInputError):
                     update_user_profile(db, user_id=user.id, updates=bad_updates)
+
+            # Valid numeric/string decimal inputs and trimmed profile text still succeed
+            valid_profile = UserProfileCreate(
+                country="  India  ",
+                weekly_hours="12.5",  # type: ignore[arg-type]
+                learning_budget="2500.50",  # type: ignore[arg-type]
+                budget_currency=" inr ",
+                job_market="both",
+            )
+            assert valid_profile.country == "India"
+            assert valid_profile.weekly_hours == Decimal("12.5")
+            assert valid_profile.learning_budget == Decimal("2500.50")
+            assert valid_profile.budget_currency == "INR"
+            assert valid_profile.job_market is JobMarket.BOTH
     finally:
         engine.dispose()
 
@@ -383,6 +425,18 @@ def test_partial_profile_update_preserves_omitted_fields_and_history() -> None:
             assert rec.job_market == "india"
             assert gap.job_market == "india"
             assert path.job_market == "india"
+
+            # Profile-only updates intentionally leave User.updated_at unchanged
+            updated_at_before = updated.updated_at
+            profile_only = update_user_profile(
+                db,
+                user_id=user.id,
+                updates={"city": "Bengaluru", "weekly_hours": "15.0"},
+                commit=True,
+            )
+            assert profile_only.profile.city == "Bengaluru"
+            assert profile_only.profile.weekly_hours == Decimal("15.0")
+            assert profile_only.updated_at == updated_at_before
     finally:
         engine.dispose()
 
