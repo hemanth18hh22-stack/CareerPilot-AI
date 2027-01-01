@@ -14,6 +14,7 @@ from ..models.user_profile import JobMarket
 _LOCAL_PART_RE = re.compile(r"^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+$")
 _DOMAIN_LABEL_RE = re.compile(r"^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$")
 _CURRENCY_RE = re.compile(r"^[A-Z]{3}$")
+_CONTROL_CHAR_RE = re.compile(r"[\x00-\x1f\x7f]")
 
 _MIN_GRADUATION_YEAR = 1950
 _MAX_GRADUATION_YEAR = 2100
@@ -55,11 +56,11 @@ def _validate_and_normalize_email(value: object) -> str:
 
 
 def _validate_full_name(value: object) -> str:
-    """Trim full_name and enforce 1..150 character length without null bytes."""
+    """Trim full_name and enforce 1..150 character length without control characters."""
     if not isinstance(value, str):
         raise ValueError("Full name must be a string.")
-    if "\x00" in value:
-        raise ValueError("Full name must not contain null characters.")
+    if _CONTROL_CHAR_RE.search(value):
+        raise ValueError("Full name must not contain control characters.")
     normalized = value.strip()
     if not normalized:
         raise ValueError("Full name must not be blank.")

@@ -155,11 +155,32 @@ def test_invalid_inputs_raise_invalid_input_error() -> None:
                         db, email=bad_email, full_name="Valid Name"
                     )
 
-            for bad_name in ("", "   ", "A" * 151, "\x00", "Alice\x00Sharma"):
+            for bad_name in (
+                "",
+                "   ",
+                "A" * 151,
+                "\x00",
+                "Alice\x00Sharma",
+                "Alice\nSharma",
+                "\nAlice",
+                "Alice\rSharma",
+                "\tAlice",
+                "Alice\x7fSharma",
+                "Alice\x1bSharma",
+            ):
                 with pytest.raises(InvalidInputError):
                     create_user_with_profile(
                         db, email="valid@example.com", full_name=bad_name
                     )
+
+            unicode_user = create_user_with_profile(
+                db,
+                email="unicode@example.com",
+                full_name="  आर्यन शर्मा  ",
+                commit=True,
+            )
+            assert unicode_user.full_name == "आर्यन शर्मा"
+            assert unicode_user.profile.job_market == JobMarket.BOTH.value
 
             user = create_user_with_profile(
                 db, email="valid@example.com", full_name="Valid User", commit=True
@@ -202,6 +223,9 @@ def test_invalid_inputs_raise_invalid_input_error() -> None:
                 {"job_market": None},
                 {"full_name": None},
                 {"full_name": "Valid\x00Name"},
+                {"full_name": "Valid\nName"},
+                {"full_name": "\tValidName"},
+                {"full_name": "Valid\x7fName"},
                 {"account_status": "suspended"},
             ):
                 with pytest.raises(InvalidInputError):

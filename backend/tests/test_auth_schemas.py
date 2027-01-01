@@ -58,6 +58,13 @@ def test_auth_register_request_normalization_and_job_markets() -> None:
         )
         assert item.job_market is expected
 
+    unicode_req = AuthRegisterRequest(
+        email="jose@example.com",
+        full_name="  José García  ",
+        password="ValidPassword123",
+    )
+    assert unicode_req.full_name == "José García"
+
 
 def test_auth_request_schemas_reject_invalid_inputs_and_extra_fields() -> None:
     """Verify invalid emails, weak/blank passwords, invalid markets, and extra fields fail."""
@@ -68,7 +75,17 @@ def test_auth_request_schemas_reject_invalid_inputs_and_extra_fields() -> None:
             password="ValidPassword123",
         )
 
-    for bad_name in ("Valid\x00User", "\x00"):
+    for bad_name in (
+        "Valid\x00User",
+        "\x00",
+        "Alice\nVerma",
+        "\nAlice",
+        "Alice\r",
+        "\tAlice",
+        "Alice\tVerma",
+        "Alice\x7fVerma",
+        "\x1fAlice",
+    ):
         with pytest.raises(ValidationError):
             AuthRegisterRequest(
                 email="u@example.com",
