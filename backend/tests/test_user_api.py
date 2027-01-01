@@ -275,6 +275,12 @@ def test_patch_user_profile_partial_updates_validation_and_timestamps() -> None:
             {"learning_budget": {}},
             {"learning_budget": "-1.00"},
             {"country": "India\x00"},
+            {"city": "Bengaluru\n"},
+            {"qualification": "\tB.Tech"},
+            {"specialization": "Computer\rScience"},
+            {"current_role": "Backend\x7fIntern"},
+            {"experience_type": "fresher\n"},
+            {"learning_style": "hands\ton"},
             {"full_name": "Aarav\x00Mehta"},
             {"full_name": None},
             {"job_market": None},
@@ -284,6 +290,29 @@ def test_patch_user_profile_partial_updates_validation_and_timestamps() -> None:
         ):
             bad_res = client.patch(f"/api/v1/users/{user_id}/profile", json=bad_patch)
             assert bad_res.status_code == 422
+
+        # Clearing optional profile fields via null or blank strings preserves unrelated fields
+        clear_patch = client.patch(
+            f"/api/v1/users/{user_id}/profile",
+            json={
+                "city": None,
+                "current_role": "",
+                "learning_style": "   ",
+                "country": "  São Paulo  ",
+            },
+        )
+        assert clear_patch.status_code == 200
+        cleared_body = clear_patch.json()
+        assert cleared_body["updated_at"] == patched["updated_at"]
+        assert cleared_body["profile"]["city"] is None
+        assert cleared_body["profile"]["current_role"] is None
+        assert cleared_body["profile"]["learning_style"] is None
+        assert cleared_body["profile"]["country"] == "São Paulo"
+        assert cleared_body["profile"]["qualification"] == "B.Tech"
+        assert cleared_body["profile"]["job_market"] == "global"
+        assert cleared_body["profile"]["weekly_hours"] == "12.5"
+        assert cleared_body["profile"]["learning_budget"] == "15000.00"
+        assert cleared_body["profile"]["budget_currency"] == "INR"
 
         missing_res = client.patch(
             f"/api/v1/users/{uuid.uuid4()}/profile", json={"city": "Pune"}

@@ -201,12 +201,21 @@ def test_invalid_inputs_raise_invalid_input_error() -> None:
                 "experience_type",
                 "learning_style",
             ):
-                with pytest.raises(ValidationError):
-                    UserProfileCreate(**{text_field: "bad\x00value"})
-                with pytest.raises(InvalidInputError):
-                    update_user_profile(
-                        db, user_id=user.id, updates={text_field: "bad\x00value"}
-                    )
+                for bad_text in (
+                    "bad\x00value",
+                    "bad\nvalue",
+                    "\nleading",
+                    "trailing\r",
+                    "\ttab",
+                    "bad\tvalue",
+                    "bad\x7fvalue",
+                ):
+                    with pytest.raises(ValidationError):
+                        UserProfileCreate(**{text_field: bad_text})
+                    with pytest.raises(InvalidInputError):
+                        update_user_profile(
+                            db, user_id=user.id, updates={text_field: bad_text}
+                        )
 
             for bad_updates in (
                 {"weekly_hours": Decimal("-0.5")},
@@ -231,15 +240,19 @@ def test_invalid_inputs_raise_invalid_input_error() -> None:
                 with pytest.raises(InvalidInputError):
                     update_user_profile(db, user_id=user.id, updates=bad_updates)
 
-            # Valid numeric/string decimal inputs and trimmed profile text still succeed
+            # Valid numeric/string decimal inputs and trimmed Unicode profile text still succeed
             valid_profile = UserProfileCreate(
                 country="  India  ",
+                city="  São Paulo  ",
+                current_role="  Développeur Backend  ",
                 weekly_hours="12.5",  # type: ignore[arg-type]
                 learning_budget="2500.50",  # type: ignore[arg-type]
                 budget_currency=" inr ",
                 job_market="both",
             )
             assert valid_profile.country == "India"
+            assert valid_profile.city == "São Paulo"
+            assert valid_profile.current_role == "Développeur Backend"
             assert valid_profile.weekly_hours == Decimal("12.5")
             assert valid_profile.learning_budget == Decimal("2500.50")
             assert valid_profile.budget_currency == "INR"
@@ -461,6 +474,23 @@ def test_partial_profile_update_preserves_omitted_fields_and_history() -> None:
             assert profile_only.profile.city == "Bengaluru"
             assert profile_only.profile.weekly_hours == Decimal("15.0")
             assert profile_only.updated_at == updated_at_before
+
+            # Clearing optional fields with None or empty string preserves omitted fields & updated_at
+            cleared = update_user_profile(
+                db,
+                user_id=user.id,
+                updates={"city": None, "learning_style": ""},
+                commit=True,
+            )
+            assert cleared.profile.city is None
+            assert cleared.profile.learning_style is None
+            assert cleared.profile.country == "India"
+            assert cleared.profile.qualification == "B.Tech"
+            assert cleared.profile.job_market == "global"
+            assert cleared.profile.weekly_hours == Decimal("15.0")
+            assert cleared.profile.learning_budget == Decimal("5000.00")
+            assert cleared.profile.budget_currency == "INR"
+            assert cleared.updated_at == updated_at_before
     finally:
         engine.dispose()
 

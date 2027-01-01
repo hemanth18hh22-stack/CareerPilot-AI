@@ -70,13 +70,13 @@ def _validate_full_name(value: object) -> str:
 
 
 def _normalize_optional_text(value: object, *, max_length: int, field_name: str) -> str | None:
-    """Trim optional string fields, rejecting null bytes and collapsing blanks to None."""
+    """Trim optional string fields, rejecting control characters and collapsing blanks to None."""
     if value is None:
         return None
     if not isinstance(value, str):
         raise ValueError(f"{field_name} must be a string.")
-    if "\x00" in value:
-        raise ValueError(f"{field_name} must not contain null characters.")
+    if _CONTROL_CHAR_RE.search(value):
+        raise ValueError(f"{field_name} must not contain control characters.")
     normalized = value.strip()
     if not normalized:
         return None
