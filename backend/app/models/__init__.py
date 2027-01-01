@@ -1,5 +1,7 @@
 """SQLAlchemy ORM models registered on Base.metadata for Alembic discovery."""
 
+from .auth_identity import AuthIdentity, AuthProvider
+from .auth_session import AuthSession
 from .career_recommendation import CareerRecommendation, RecommendationStatus
 from .career_role import CareerRole
 from .career_role_skill import CareerRoleSkill, RequirementLevel
@@ -24,6 +26,9 @@ from .user_skill import SkillSource, UserSkill
 __all__ = [
     "AccountStatus",
     "AnalysisStatus",
+    "AuthIdentity",
+    "AuthProvider",
+    "AuthSession",
     "CareerRecommendation",
     "CareerRole",
     "CareerRoleSkill",

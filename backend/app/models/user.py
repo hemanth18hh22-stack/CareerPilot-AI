@@ -11,6 +11,8 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from ..database.base import Base
 
 if TYPE_CHECKING:
+    from .auth_identity import AuthIdentity
+    from .auth_session import AuthSession
     from .career_recommendation import CareerRecommendation
     from .chat_conversation import ChatConversation
     from .learning_path import LearningPath
@@ -111,6 +113,16 @@ class User(Base):
         passive_deletes=True,
     )
     chat_conversations: Mapped[list[ChatConversation]] = relationship(
+        back_populates="user",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
+    auth_identities: Mapped[list[AuthIdentity]] = relationship(
+        back_populates="user",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
+    auth_sessions: Mapped[list[AuthSession]] = relationship(
         back_populates="user",
         cascade="all, delete-orphan",
         passive_deletes=True,
