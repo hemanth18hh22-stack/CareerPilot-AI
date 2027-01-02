@@ -41,9 +41,15 @@ CareerPilot AI follows a **modular monolith** architecture:
 
 Copy `.env.example` to `.env` in the project root for optional local overrides (`.env` is gitignored):
 
-- `APP_NAME` (default: `CareerPilot AI API`)
-- `APP_ENV` (`development`, `test`, or `production`; default: `development`)
-- `API_VERSION` (default: `v1`)
+- `APP_NAME` (non-blank application title; default: `CareerPilot AI API`)
+- `APP_ENV` (`development`, `test`, or `production`, case-insensitive; default: `development`)
+- `API_VERSION` (non-blank API version label; default: `v1`)
+- `DEBUG` (`true` or `false`; default: `false`; rejected if `true` when `APP_ENV=production`)
+- `REQUIRE_EMAIL_VERIFICATION` (`true` or `false`; default: `false`; currently configuration only)
+- `DATABASE_URL` (PostgreSQL connection URL placeholder, e.g., `postgresql://careerpilot:replace_with_postgres_password@127.0.0.1:5432/careerpilot_ai`; keep real credentials private)
+- `FRONTEND_URL` (`http://` or `https://` URL without wildcards; default: `http://localhost:3000`)
+- `CORS_ALLOWED_ORIGINS` (comma-separated `http://` or `https://` origins without wildcards, paths, queries, fragments, or credentials; default: `http://localhost:3000`)
+- `DEFAULT_JOB_MARKET_PREFERENCE` (`india`, `global`, or `both`, case-insensitive; default: `both`)
 
 Environment variables take precedence over values in `.env`.
 

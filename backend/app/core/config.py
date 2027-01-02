@@ -84,9 +84,9 @@ class Settings(BaseSettings):
         ]
         return ", ".join(validated)
 
-    @field_validator("DEFAULT_JOB_MARKET_PREFERENCE", mode="before")
+    @field_validator("APP_ENV", "DEFAULT_JOB_MARKET_PREFERENCE", mode="before")
     @classmethod
-    def _normalize_job_market_preference(cls, value: object) -> object:
+    def _normalize_lowercase_choice(cls, value: object) -> object:
         if isinstance(value, str):
             return value.strip().lower()
         return value
