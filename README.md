@@ -41,34 +41,37 @@ CareerPilot AI follows a **modular monolith** architecture:
 
 Copy `.env.example` to `.env` in the project root for optional local overrides (`.env` is gitignored). Environment variables take precedence over values in `.env`.
 
-#### Implemented Application Configuration (`backend/app/core/config.py`)
+#### Actively Used Settings (`backend/app/core/config.py`)
 
-- `APP_NAME` (non-blank application title; default: `CareerPilot AI API`)
-- `APP_ENV` (`development`, `test`, or `production`, case-insensitive; default: `development`)
-- `API_VERSION` (non-blank API version label; default: `v1`)
-- `DEBUG` (`true` or `false`; default: `false`; rejected if `true` when `APP_ENV=production`)
+- `APP_NAME` (non-blank application title used for FastAPI metadata and `/api/v1/health`; default: `CareerPilot AI API`)
+- `API_VERSION` (non-blank API version label returned by `/api/v1/health`; default: `v1`)
+- `DATABASE_URL` (required for PostgreSQL connections, `/api/v1/health/db`, and Alembic migrations, and optional for isolated unit tests that do not require a database; placeholder: `postgresql://careerpilot:replace_with_postgres_password@127.0.0.1:5432/careerpilot_ai`; keep real credentials private)
+- `DEFAULT_JOB_MARKET_PREFERENCE` (`india`, `global`, or `both`, case-insensitive; default: `both`; used as the default market preference when creating user profiles)
+
+#### Validated Settings — Application Integration Pending (`backend/app/core/config.py`)
+
+- `APP_ENV` (`development`, `test`, or `production`, case-insensitive; default: `development`; validated in `Settings` for `DEBUG` checks, runtime feature branching not yet wired)
+- `DEBUG` (`true` or `false`; default: `false`; rejected if `true` when `APP_ENV=production`; not yet wired to FastAPI debug mode)
 - `REQUIRE_EMAIL_VERIFICATION` (`true` or `false`; default: `false`; configuration only — email verification is not yet enforced by application logic)
-- `DATABASE_URL` (PostgreSQL connection URL placeholder, e.g., `postgresql://careerpilot:replace_with_postgres_password@127.0.0.1:5432/careerpilot_ai`; keep real credentials private)
-- `FRONTEND_URL` (`http://` or `https://` URL without wildcards; default: `http://localhost:3000`)
-- `CORS_ALLOWED_ORIGINS` (comma-separated `http://` or `https://` origins without wildcards, paths, queries, fragments, or credentials; default: `http://localhost:3000`; validated in settings, middleware integration planned)
-- `DEFAULT_JOB_MARKET_PREFERENCE` (`india`, `global`, or `both`, case-insensitive; default: `both`)
+- `FRONTEND_URL` (`http://` or `https://` URL without wildcards; default: `http://localhost:3000`; validated in `Settings`, frontend integration pending)
+- `CORS_ALLOWED_ORIGINS` (comma-separated `http://` or `https://` origins without wildcards, paths, queries, fragments, or credentials; default: `http://localhost:3000`; validated in `Settings`, `CORSMiddleware` integration pending)
 
-#### Planned Session Configuration (Not Yet Implemented)
+#### Infrastructure Settings
 
-These keys are reserved for upcoming session/cookie configuration and are not yet loaded by `Settings` or active authentication middleware:
+- `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` (used by `compose.yaml` to configure the Docker PostgreSQL service, not loaded by FastAPI `Settings`; replace placeholders only in local `.env`)
 
-- `SESSION_COOKIE_NAME` (planned cookie name; placeholder default: `careerpilot_session`)
-- `SESSION_COOKIE_SECURE` (planned HTTPS-only cookie flag; `false` for local HTTP dev, `true` in `production`)
+#### Planned Configuration (Not Yet Loaded by `Settings`)
+
+These keys are reserved placeholders and are not yet loaded or enforced by `backend/app/core/config.py`:
+
+- `SESSION_COOKIE_NAME` (planned; placeholder default: `careerpilot_session`)
+- `SESSION_COOKIE_SECURE` (planned HTTPS-only cookie flag; `false` locally, `true` planned in `production`)
 - `SESSION_COOKIE_SAMESITE` (planned `SameSite` policy: `lax`, `strict`, or `none`; placeholder default: `lax`)
-- `SESSION_LIFETIME_DAYS` (planned absolute session duration in days; planned default: `7`)
-- `SESSION_SECRET` (secret placeholder in `.env.example`: `replace_with_secure_random_string`; replace locally only, never commit real secrets)
-
-#### Other `.env.example` Settings Not Yet Used by the FastAPI Application
-
-- `BACKEND_HOST`, `BACKEND_PORT` (local server host/port placeholders such as `127.0.0.1` and `8000`, not read by `Settings`)
-- `NEXT_PUBLIC_API_BASE_URL` (planned Next.js frontend configuration placeholder, e.g., `http://localhost:8000`)
-- `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` (used by `compose.yaml` for Docker PostgreSQL; replace placeholders only in local `.env`)
-- `AI_PROVIDER`, `AI_MODEL`, `AI_EMBEDDING_MODEL`, `AI_API_KEY` (placeholders for future modular AI services; keep API keys private)
+- `SESSION_LIFETIME_DAYS` (planned absolute session duration in days; planned default: `7`; not yet in `.env.example` or `Settings`)
+- `SESSION_SECRET` (planned secret placeholder in `.env.example`: `replace_with_secure_random_string`; replace locally only, never commit real secrets)
+- `BACKEND_HOST`, `BACKEND_PORT` (local server host/port placeholders in `.env.example` such as `127.0.0.1` and `8000`, not read by `Settings`)
+- `NEXT_PUBLIC_API_BASE_URL` (planned Next.js frontend placeholder, e.g., `http://localhost:8000`)
+- `AI_PROVIDER`, `AI_MODEL`, `AI_EMBEDDING_MODEL`, `AI_API_KEY` (planned placeholders for future modular AI services; keep API keys private)
 
 ### Starting the Backend
 
