@@ -8,6 +8,12 @@ from .auth import (
     AuthResponse,
     AuthSessionResponse,
 )
+from .skills_roles import (
+    CareerRoleDetailResponse,
+    CareerRoleSkillResponse,
+    CareerRoleSummaryResponse,
+    SkillResponse,
+)
 from .user_profile import (
     UserCreate,
     UserProfileCreate,
@@ -24,6 +30,10 @@ __all__ = [
     "AuthRegisterRequest",
     "AuthResponse",
     "AuthSessionResponse",
+    "CareerRoleDetailResponse",
+    "CareerRoleSkillResponse",
+    "CareerRoleSummaryResponse",
+    "SkillResponse",
     "UserCreate",
     "UserProfileCreate",
     "UserProfileResponse",
